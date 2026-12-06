@@ -1,0 +1,51 @@
+@startuml
+' Section 16.1 - use cases. Keep in sync with client/lib/app/router.dart and the controllers.
+left to right direction
+actor "Host" as Host
+actor "Admin" as Admin
+actor "Staff" as Staff
+Admin --|> Staff
+Host --|> Admin
+
+rectangle "Financial Workspace (Desktop App)" {
+  usecase "Create workspace" as UC1
+  usecase "Log in" as UC2
+  usecase "Request access" as UC3
+  usecase "Approve / reject user" as UC4
+  usecase "Manage members and roles" as UC5
+  usecase "Manage stock items (name, code, prices)" as UC6
+  usecase "Enter stock (Stock In)" as UC7
+  usecase "Sell stock" as UC8
+  usecase "Create installment plan" as UC9
+  usecase "Manage clients (name, phone)" as UC10
+  usecase "View client profile and logs" as UC11
+  usecase "Record client payment" as UC12
+  usecase "Void transaction" as UC13
+  usecase "Edit prices" as UC14
+  usecase "View dashboard and reports" as UC15
+  usecase "View audit log" as UC16
+  usecase "Switch language (EN / AR)" as UC17
+  usecase "Export client statement" as UC18
+}
+
+Host --> UC1
+Staff --> UC2
+Staff --> UC3
+Staff --> UC6
+Staff --> UC7
+Staff --> UC8
+Staff --> UC10
+Staff --> UC11
+Staff --> UC12
+Staff --> UC17
+Admin --> UC4
+Admin --> UC5
+Admin --> UC13
+Admin --> UC14
+Admin --> UC15
+Admin --> UC16
+Admin --> UC18
+UC8 .> UC9 : <<extend>>
+UC8 .> UC10 : <<include>>
+UC12 .> UC11 : <<include>>
+@enduml

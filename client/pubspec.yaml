@@ -1,0 +1,84 @@
+name: finance_workspace
+description: Financial Workspace - Windows desktop client for stock and client accounts (EN/AR).
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State, routing, networking (Section 2.2)
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.6.2
+  dio: ^5.7.0
+  flutter_secure_storage: ^9.2.2
+
+  # Localization and formatting
+  # flutter_localizations (Flutter 3.47) pins intl 0.20.x, so the app must use the same line.
+  intl: ^0.20.3
+
+  # Models
+  freezed_annotation: ^2.4.4
+  json_annotation: ^4.9.0
+
+  # Desktop shell
+  window_manager: ^0.4.3
+
+  # Tables and charts
+  data_table_2: ^2.5.18
+  fl_chart: ^0.69.2
+
+  # Barcodes and printing. All pure Dart / FFI: no network at runtime, no native build step.
+  # `barcode` draws EAN-13, Code 128, QR...; `win32` + `ffi` reach the Windows print spooler (GDI for
+  # labels and receipts, raw ESC/POS bytes for the cash drawer).
+  barcode: ^2.2.9
+  win32: ^5.15.0
+  ffi: ^2.1.0
+
+  # Phase 6 exports (PDF/XLSX) are produced by the desktop client; the packages are added when that
+  # feature is implemented. They are deliberately not declared yet: their transitive `objective_c`
+  # dependency forces native-asset hooks that fail on Windows paths containing spaces.
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  build_runner: ^2.4.13
+  freezed: ^2.5.7
+  json_serializable: ^6.9.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  # The design system uses Inter (English) and IBM Plex Sans Arabic (Arabic), see Section 9.1.
+  # The font files are NOT in the repository (they are third-party downloads and this machine has no
+  # network). Until they are added, the app runs with the system font: the theme names the families and
+  # Flutter falls back gracefully, but the reference typography is not reproduced.
+  #
+  # To enable the reference fonts:
+  #   1. download Inter (Regular/Medium/SemiBold/Bold) and IBM Plex Sans Arabic (Regular/SemiBold)
+  #   2. put the .ttf files under client/assets/fonts/ with exactly the names below
+  #   3. uncomment the `fonts:` block (and keep the indentation)
+  #
+  # fonts:
+  #   - family: Inter
+  #     fonts:
+  #       - asset: assets/fonts/Inter-Regular.ttf
+  #       - asset: assets/fonts/Inter-Medium.ttf
+  #         weight: 500
+  #       - asset: assets/fonts/Inter-SemiBold.ttf
+  #         weight: 600
+  #       - asset: assets/fonts/Inter-Bold.ttf
+  #         weight: 700
+  #   - family: IBMPlexSansArabic
+  #     fonts:
+  #       - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+  #       - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+  #         weight: 600

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>FinanceApp.TestRunner</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FinanceApp.UnitTests\FinanceApp.UnitTests.csproj" />
+    <ProjectReference Include="..\FinanceApp.IntegrationTests\FinanceApp.IntegrationTests.csproj" />
+  </ItemGroup>
+
+</Project>

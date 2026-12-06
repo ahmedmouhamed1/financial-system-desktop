@@ -1,0 +1,83 @@
+@startuml
+' Section 16.3 - application services as implemented in src/FinanceApp.Application/Services.
+interface IAuthService {
+  +CreateWorkspace(dto) AuthResult
+  +Login(dto) AuthResult
+  +RequestAccess(dto) Result
+  +Refresh(token) AuthResult
+  +Logout(token) Result
+}
+interface IUserAdminService {
+  +Approve(userId, role) UserDto
+  +Reject(userId, reason) UserDto
+  +Create(dto) UserDto
+  +Update(userId, dto) UserDto
+  +ResetPassword(userId, password) Result
+}
+interface IStockService {
+  +CreateItem(dto) StockItemDto
+  +UpdateItem(id, dto) StockItemDto
+  +PostStockIn(dto) StockInDto
+  +VoidStockIn(id) Result
+}
+interface ISalesService {
+  +PostSale(dto, idempotencyKey) SaleDto
+  +VoidSale(id) Result
+}
+interface IClientAccountService {
+  +RecordPayment(clientId, dto, idempotencyKey) PaymentDto
+  +GetSummary(clientId) ClientSummaryDto
+  +GetLedger(clientId, range) Page
+  +GetSchedule(clientId) List
+  +AddAdjustment(clientId, dto) LedgerEntryDto
+}
+interface IReportsService {
+  +GetDashboard() DashboardDto
+  +GetSettings() SettingsDto
+  +UpdateSettings(dto) SettingsDto
+  +GetAuditLogs(filter) Page
+}
+class ScheduleBuilder {
+  +Build(remaining, count, firstDue, interval) List
+}
+class InstallmentAllocator {
+  +Allocate(items, amount) AllocationOutcome
+}
+class LedgerWriter {
+  +AddAsync(clientId, type, debit, credit) ClientLedgerEntry
+}
+interface IAppDbContext {
+  +SaveChangesAsync()
+  +BeginTransactionAsync()
+}
+interface IAuditService {
+  +Write(action, entity, details)
+}
+
+class AuthService
+class UserAdminService
+class StockItemService
+class StockInService
+class ClientService
+class ClientAccountService
+class SalesService
+class ReportsService
+class AppDbContext
+
+AuthService ..|> IAuthService
+UserAdminService ..|> IUserAdminService
+StockItemService ..|> IStockService
+StockInService ..|> IStockService
+SalesService ..|> ISalesService
+ClientAccountService ..|> IClientAccountService
+ReportsService ..|> IReportsService
+SalesService --> ScheduleBuilder
+SalesService --> LedgerWriter
+SalesService --> IAuditService
+ClientAccountService --> InstallmentAllocator
+ClientAccountService --> LedgerWriter
+ClientAccountService --> IAuditService
+StockInService --> IAuditService
+ReportsService --> IAuditService
+AppDbContext ..|> IAppDbContext
+@enduml

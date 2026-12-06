@@ -1,0 +1,59 @@
+erDiagram
+  WORKSPACE ||--o{ USER : has
+  WORKSPACE ||--o{ STOCK_ITEM : owns
+  WORKSPACE ||--o{ CLIENT : owns
+  WORKSPACE ||--o{ IDEMPOTENCY_RECORD : records
+  USER ||--o{ REFRESH_TOKEN : owns
+  STOCK_ITEM ||--o{ STOCK_MOVEMENT : moves
+  STOCK_ITEM ||--o{ STOCK_PRICE_HISTORY : tracks
+  STOCK_IN_DOCUMENT ||--|{ STOCK_IN_LINE : contains
+  STOCK_IN_DOCUMENT ||--o{ STOCK_MOVEMENT : generates
+  SALE_DOCUMENT ||--|{ SALE_LINE : contains
+  SALE_DOCUMENT ||--o{ STOCK_MOVEMENT : generates
+  CLIENT ||--o{ SALE_DOCUMENT : buys
+  CLIENT ||--o{ CLIENT_LEDGER_ENTRY : logs
+  CLIENT ||--o{ PAYMENT : pays
+  SALE_DOCUMENT ||--o{ PAYMENT_SCHEDULE_ITEM : schedules
+  CLIENT ||--o{ PAYMENT_SCHEDULE_ITEM : owes
+  PAYMENT ||--|{ PAYMENT_ALLOCATION : allocates
+  PAYMENT_SCHEDULE_ITEM ||--o{ PAYMENT_ALLOCATION : receives
+  USER ||--o{ AUDIT_LOG : performs
+
+  USER {
+    guid Id PK
+    guid WorkspaceId FK
+    string Email
+    string Role
+    string Status
+  }
+  STOCK_ITEM {
+    guid Id PK
+    string Code
+    decimal QuantityOnHand
+    decimal PurchasePrice
+    decimal SalePrice
+    byte RowVersion
+  }
+  CLIENT_LEDGER_ENTRY {
+    guid Id PK
+    guid ClientId FK
+    int Sequence
+    decimal Debit
+    decimal Credit
+    decimal BalanceAfter
+  }
+  PAYMENT_SCHEDULE_ITEM {
+    guid Id PK
+    guid ClientId FK
+    guid SaleDocumentId FK
+    date DueDate
+    decimal Amount
+    decimal PaidAmount
+  }
+  IDEMPOTENCY_RECORD {
+    guid Id PK
+    guid WorkspaceId FK
+    string Key
+    string Endpoint
+    guid ResourceId
+  }

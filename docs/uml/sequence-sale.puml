@@ -1,0 +1,44 @@
+@startuml
+' Section 16.4 - sell stock on instalments, updated with the idempotency key and the ledger writer.
+actor Staff
+participant "Flutter UI" as UI
+participant "SalesController" as API
+participant SalesService
+participant LedgerWriter
+participant ScheduleBuilder
+database DB
+
+Staff -> UI : choose client, add lines, set plan
+UI -> API : POST /api/v1/sales  (Idempotency-Key)
+API -> SalesService : PostAsync(dto, key)
+SalesService -> DB : begin transaction
+SalesService -> DB : existing idempotency record?
+alt record exists
+  SalesService --> API : the document already posted
+  API --> UI : 201 (same sale)
+else new request
+  SalesService -> DB : lock/read items, validate aggregate quantities
+  alt stock not enough
+    SalesService --> API : 422 STOCK_INSUFFICIENT
+    SalesService -> DB : rollback
+    API --> UI : localized error, nothing changed
+  else stock ok
+    SalesService -> DB : decrease quantities, insert StockMovement(Out) with snapshots
+    SalesService -> DB : insert SaleDocument and SaleLines
+    SalesService -> LedgerWriter : debit total
+    LedgerWriter -> DB : ClientLedgerEntry (running balance + sequence)
+    opt paidNow > 0
+      SalesService -> LedgerWriter : credit paidNow
+    end
+    opt remaining > 0
+      SalesService -> ScheduleBuilder : Build(remaining, count, firstDue)
+      ScheduleBuilder --> SalesService : instalments (last absorbs rounding)
+      SalesService -> DB : insert PaymentScheduleItems
+    end
+    SalesService -> DB : insert IdempotencyRecord + AuditLog, commit
+    SalesService --> API : SaleDto
+    API --> UI : 201 Created
+    UI --> Staff : show invoice and client balance
+  end
+end
+@enduml

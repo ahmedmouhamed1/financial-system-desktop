@@ -1,0 +1,25 @@
+@startuml
+' Section 16.5 - login with admin approval (acceptance criterion 5).
+actor NewUser
+actor Admin
+participant UI
+participant AuthController
+database DB
+
+NewUser -> UI : request access (workspace code, name, email, password)
+UI -> AuthController : POST /auth/request-access
+AuthController -> DB : insert User(status = Pending), audit AccessRequested
+NewUser -> UI : try to log in
+UI -> AuthController : POST /auth/login
+AuthController --> UI : 403 USER_PENDING_APPROVAL (localized)
+Admin -> UI : open Members and Approvals
+UI -> AuthController : GET /users?status=Pending
+UI -> AuthController : POST /users/{id}/approve { role }
+AuthController -> DB : status = Active, ApprovedBy/At, audit UserApproved
+NewUser -> UI : log in again
+UI -> AuthController : POST /auth/login
+AuthController -> DB : verify PBKDF2 hash, reset failure counter
+AuthController -> DB : insert RefreshToken (hashed)
+AuthController --> UI : accessToken + refreshToken + user
+UI -> UI : store tokens in secure storage
+@enduml

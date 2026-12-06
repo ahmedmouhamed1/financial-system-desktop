@@ -1,0 +1,17 @@
+@startuml
+' Section 16.7 - deployment (mode A: single PC, the default).
+node "Windows PC (Desktop App)" {
+  component "Flutter Windows App\n(UI, EN/AR)" as UI
+  component "ASP.NET Core API\n(FinanceAppApi service, https://localhost:5080)" as API
+  database "SQL Server\n(production provider)" as DB
+  database "InMemory\n(development / tests)" as MEM
+}
+
+UI --> API : HTTPS / JSON
+API --> DB : EF Core (provider = SqlServer)
+API ..> MEM : provider = InMemory
+note bottom of API
+  Installer (installer/FinanceApp.iss) registers the service with sc create.
+  Health probe: GET /health before the login screen (Section 17, step 5).
+end note
+@enduml

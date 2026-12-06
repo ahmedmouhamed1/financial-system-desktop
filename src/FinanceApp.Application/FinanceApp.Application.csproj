@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>FinanceApp.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FinanceApp.Domain\FinanceApp.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Only the EF Core abstractions are referenced so use cases can describe their data access without knowing the provider. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.14" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,204 @@
+@startuml
+' Section 16.2 - domain model as implemented in src/FinanceApp.Domain/Entities.
+' Differences from the document: IdempotencyRecord (Section 11) and ClientLedgerEntry.Sequence were added.
+skinparam classAttributeIconSize 0
+
+enum Role { Host\nAdmin\nStaff }
+enum UserStatus { Pending\nActive\nRejected\nDisabled }
+enum MovementDirection { In\nOut }
+enum StockDocumentType { StockIn\nSale\nVoid\nAdjustment }
+enum DocumentStatus { Posted\nVoided }
+enum LedgerType { Sale\nPayment\nAdjustment\nVoid }
+enum InstallmentStatus { Upcoming\nDueToday\nOverdue\nPaid\nPartial }
+enum PaymentMethod { Cash\nTransfer\nOther }
+
+class Workspace {
+  +Guid Id
+  +string Name
+  +string Code
+  +string CurrencyCode
+  +string CurrencySymbol
+  +Guid HostUserId
+  +string SettingsJson
+  +GetSettings() WorkspaceSettings
+}
+
+class User {
+  +Guid Id
+  +Guid WorkspaceId
+  +string FullName
+  +string Email
+  -string PasswordHash
+  +Role Role
+  +UserStatus Status
+  +string PreferredLanguage
+  +DateTime? LockoutEndUtc
+  +Approve(role, approver, now)
+  +Reject(reason)
+  +Disable()
+  +Enable()
+  +RegisterFailedLogin(now)
+}
+
+class RefreshToken {
+  +Guid UserId
+  +string TokenHash
+  +DateTime ExpiresAtUtc
+  +DateTime? RevokedAtUtc
+  +IsActive(now) bool
+}
+
+class StockItem {
+  +Guid Code
+  +string NameEn
+  +string NameAr
+  +string Unit
+  +decimal PurchasePrice
+  +decimal SalePrice
+  +decimal QuantityOnHand
+  +decimal LowStockThreshold
+  +bool IsArchived
+  +byte[] RowVersion
+  +Increase(qty)
+  +Decrease(qty)
+  +IsLowStock() bool
+}
+
+class StockPriceHistory {
+  +decimal OldPurchasePrice
+  +decimal NewPurchasePrice
+  +decimal OldSalePrice
+  +decimal NewSalePrice
+  +Guid ChangedBy
+  +DateTime ChangedAtUtc
+}
+
+class StockInDocument {
+  +string Number
+  +DateTime DateUtc
+  +string SupplierName
+  +decimal TotalCost
+  +DocumentStatus Status
+  +Post()
+  +Void()
+}
+
+class StockInLine {
+  +decimal Quantity
+  +decimal UnitCost
+  +string ItemCode
+  +string ItemName
+  +LineTotal() decimal
+}
+
+class SaleDocument {
+  +string Number
+  +DateTime DateUtc
+  +Guid ClientId
+  +decimal Subtotal
+  +decimal Discount
+  +decimal Total
+  +decimal PaidNow
+  +decimal Remaining
+  +DocumentStatus Status
+  +Recalculate()
+  +Void()
+}
+
+class SaleLine {
+  +decimal Quantity
+  +decimal UnitPrice
+  +string ItemCode
+  +string ItemName
+  +LineTotal() decimal
+}
+
+class StockMovement {
+  +StockDocumentType DocumentType
+  +Guid DocumentId
+  +MovementDirection Direction
+  +decimal Quantity
+  +decimal UnitPrice
+  +string ItemCode
+  +string ItemName
+  +DateTime DateUtc
+}
+
+class Client {
+  +string Name
+  +string Phone
+  +string Phone2
+  +string Address
+  +NormalizePhone(raw) string
+}
+
+class ClientLedgerEntry {
+  +Guid ClientId
+  +int Sequence
+  +LedgerType Type
+  +string ReferenceNumber
+  +decimal Debit
+  +decimal Credit
+  +decimal BalanceAfter
+  +DateTime DateUtc
+}
+
+class PaymentScheduleItem {
+  +Guid ClientId
+  +Guid SaleDocumentId
+  +int InstallmentNo
+  +DateOnly DueDate
+  +decimal Amount
+  +decimal PaidAmount
+  +ApplyPayment(amount) decimal
+  +Status(today) InstallmentStatus
+}
+
+class Payment {
+  +Guid ClientId
+  +decimal Amount
+  +PaymentMethod Method
+  +DocumentStatus Status
+}
+
+class PaymentAllocation {
+  +Guid PaymentId
+  +Guid ScheduleItemId
+  +decimal Amount
+}
+
+class AuditLog {
+  +Guid? UserId
+  +string Action
+  +string EntityType
+  +Guid? EntityId
+  +string DetailsJson
+}
+
+class IdempotencyRecord {
+  +string Key
+  +string Endpoint
+  +Guid ResourceId
+}
+
+Workspace "1" *-- "many" User
+Workspace "1" *-- "many" StockItem
+Workspace "1" *-- "many" Client
+User --> Role
+User --> UserStatus
+StockItem "1" *-- "many" StockPriceHistory
+StockInDocument "1" *-- "1..*" StockInLine
+SaleDocument "1" *-- "1..*" SaleLine
+SaleDocument "1" *-- "0..*" PaymentScheduleItem
+Client "1" *-- "many" PaymentScheduleItem
+Client "1" *-- "many" ClientLedgerEntry
+Client "1" *-- "many" Payment
+Client "1" *-- "many" SaleDocument
+Payment "1" *-- "0..*" PaymentAllocation
+PaymentAllocation "many" --> "1" PaymentScheduleItem
+StockItem "1" *-- "many" StockMovement : snapshot reference
+User "1" --> "many" AuditLog : performs
+Workspace "1" *-- "many" IdempotencyRecord
+ClientLedgerEntry --> LedgerType
+PaymentScheduleItem ..> InstallmentStatus
+@enduml
